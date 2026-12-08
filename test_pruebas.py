@@ -278,3 +278,48 @@ def test_estado_invalido(Client):
     token = registrar_y_loguear(Client)
     response = Client.post("/tareas", headers={"Authorization": f"Bearer {token}"}, json={"descripcion":"Tarea invalida", "estado": "Estado Incorrecto."})
     assert response.status_code == 422
+
+def test_paginacion_tareas(Client, token):
+    # Crea 3 tareas para probar limit, offset y rangos inválidos
+    for i in range(1, 4):
+        response = Client.post(
+            "/tareas",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"descripcion": f"Tarea {i}"},
+        )
+        assert response.status_code == 201
+
+    # Primera página: 2 elementos
+    resp_pag_1 = Client.get(
+        "/tareas?limit=2&offset=0",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp_pag_1.status_code == 200
+    tareas_pag_1 = resp_pag_1.json()
+    assert len(tareas_pag_1) == 2
+
+    # Segunda página: 1 elemento restante sin repetir IDs
+    resp_pag_2 = Client.get(
+        "/tareas?limit=2&offset=2",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp_pag_2.status_code == 200
+    tareas_pag_2 = resp_pag_2.json()
+    assert len(tareas_pag_2) == 1
+
+    ids_pag_1 = {t["id_tarea"] for t in tareas_pag_1}
+    ids_pag_2 = {t["id_tarea"] for t in tareas_pag_2}
+    assert ids_pag_1.isdisjoint(ids_pag_2)
+
+    # Parámetros fuera de rango devuelven 422
+    resp_limit_invalido = Client.get(
+        "/tareas?limit=0&offset=0",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp_limit_invalido.status_code == 422
+
+    resp_offset_invalido = Client.get(
+        "/tareas?limit=10&offset=-1",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp_offset_invalido.status_code == 422    

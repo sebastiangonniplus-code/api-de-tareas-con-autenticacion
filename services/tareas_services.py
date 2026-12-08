@@ -25,11 +25,19 @@ def crear_tarea_servicio(
     )
 
 
-def listar_tareas_servicio(el_cursor, usuario_id: int) -> list[RespuestaTarea]:
-    # Devuelve todas las tareas pertenecientes al usuario.
+def listar_tareas_servicio(
+    el_cursor, usuario_id: int, limit: int = 10, offset: int = 0
+    ) -> list[RespuestaTarea]:
+    # Devuelve las tareas del usuario aplicando paginación.
     el_cursor.execute(
-        "SELECT descripcion,fecha_de_creacion,estado,id_tarea FROM tareas WHERE id_usuario = ?",
-        (usuario_id,),
+        """
+        SELECT descripcion, fecha_de_creacion, estado, id_tarea
+        FROM tareas
+        WHERE id_usuario = ?
+        ORDER BY id_tarea DESC
+        LIMIT ? OFFSET ?
+        """,
+        (usuario_id, limit, offset),
     )
     filas = el_cursor.fetchall()
     return [

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import OAuth2PasswordBearer
 import jwt
 
@@ -51,10 +51,12 @@ def crear_tarea(
 
 @router.get("", response_model=list[RespuestaTarea])
 def revisar_tareas(
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     el_cursor=Depends(obtener_db_dep),
     usuario_id: int = Depends(obtener_usuario_actual),
 ):
-    return listar_tareas_servicio(el_cursor, usuario_id)
+    return listar_tareas_servicio(el_cursor, usuario_id, limit=limit, offset=offset)
 
 
 @router.patch("/{id_tarea}", response_model=RespuestaTarea)
