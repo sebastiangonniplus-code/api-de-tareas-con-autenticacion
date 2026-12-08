@@ -11,7 +11,7 @@ def crear_tarea_servicio(
         (
             tarea.descripcion,
             tarea.fecha_de_creacion.isoformat(),
-            tarea.estado,
+            tarea.estado.value,
             usuario_id,
         ),
     )
@@ -62,7 +62,7 @@ def actualizar_tarea_servicio(
         else fila[0]
     )
     estado_final = (
-        nuevo_dato.estado if nuevo_dato.estado is not None else fila[1]
+        nuevo_dato.estado.value if nuevo_dato.estado is not None else fila[1]
     )
 
     el_cursor.execute(

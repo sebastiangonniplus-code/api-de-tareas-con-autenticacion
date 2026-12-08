@@ -272,3 +272,9 @@ def test_validacion_de_datos_invalidos(Client, token):
     )
     assert response.status_code == 422
     # Intento crear un usuario sin nombre de usuario
+
+def test_estado_invalido(Client):
+    #Testea que el programa devuelva error al enviar un estado incorrecto.    
+    token = registrar_y_loguear(Client)
+    response = Client.post("/tareas", headers={"Authorization": f"Bearer {token}"}, json={"descripcion":"Tarea invalida", "estado": "Estado Incorrecto."})
+    assert response.status_code == 422
